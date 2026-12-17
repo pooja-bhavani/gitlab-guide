@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitLab MCP Server: Setup for Claude, Cursor & Self-Managed</title>
+<meta name="description" content="Connect Claude, Cursor or Codex to GitLab with the official MCP server: endpoint URL, OAuth setup, self-managed config, tools, common errors and fixes.">
+<link rel="canonical" href="https://your-domain.com/blog/gitlab-mcp-server">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Pooja Bhavani">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GitLab MCP Server: Setup for Claude, Cursor & Self-Managed">
+<meta property="og:description" content="Connect Claude, Cursor or Codex to GitLab with the official MCP server: endpoint URL, OAuth setup, self-managed config, tools, common errors and fixes.">
+<meta property="og:url" content="https://your-domain.com/blog/gitlab-mcp-server">
+<meta property="og:image" content="https://your-domain.com/images/gitlab-mcp-server-ai-agents-cover.jpg">
+<meta property="og:image:alt" content="AI agent nodes connected through one central hub to development work items">
+<meta property="article:published_time" content="2026-12-17">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "GitLab MCP Server: The Complete Setup Guide for Claude, Cursor, Codex and Self-Managed", "description": "Connect Claude, Cursor or Codex to GitLab with the official MCP server: endpoint URL, OAuth setup, self-managed config, tools, common errors and fixes.", "image": ["https://your-domain.com/images/gitlab-mcp-server-ai-agents-cover.jpg"], "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Pooja Bhavani"}, "mainEntityOfPage": "https://your-domain.com/blog/gitlab-mcp-server", "keywords": "GitLab MCP server, GitLab MCP, Model Context Protocol, Claude Code, Cursor, Codex, self-managed GitLab"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": "https://your-domain.com/blog"}, {"@type": "ListItem", "position": 2, "name": "GitLab MCP server setup guide", "item": "https://your-domain.com/blog/gitlab-mcp-server"}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--page-ink:#171321;--page-muted:#5d5a66;--page-faint:#74717a;--page-rule:#e4e2e8;--page-panel:#f6f5f8;
+--page-link:#7759C2;--page-or:#FC6D26;--page-or1:#FCA326;--page-pu:#A989F5;--page-pu2:#7759C2;--page-tealbg:#C5F4EC;--page-orbg:#FDF1DD;
+--page-sans:'Source Sans 3',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;--page-mono:'JetBrains Mono','SF Mono',Consolas,monospace}
+*{box-sizing:border-box} html,body{margin:0}
+body{background:#fff;color:var(--page-ink);font-family:var(--page-sans);font-size:19px;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:var(--page-link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.topbar{height:6px;background:linear-gradient(90deg,var(--page-or1),var(--page-pu))}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+nav.crumbs{font-size:15px;color:var(--page-faint);margin:28px 0 0}
+nav.crumbs a{color:var(--page-faint)}
+header.post{padding:18px 0 8px}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:10px 0 18px}
+.dek{font-size:21px;color:var(--page-muted);margin:0 0 18px;line-height:1.5}
+.meta{font-size:15px;color:var(--page-faint);display:flex;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid var(--page-rule);padding-bottom:22px}
+.meta b{color:var(--page-ink);font-weight:600}
+.cover{max-width:1100px;margin:28px auto 8px;padding:0 24px}
+.cover img{width:100%;height:auto;display:block;border-radius:14px}
+.cover p{font-size:14px;color:var(--page-faint);margin:8px 0 0;text-align:center}
+.answer{background:var(--page-panel);border-left:5px solid var(--page-or);border-radius:0 12px 12px 0;padding:18px 22px;margin:30px 0}
+.answer h2{font-size:15px;text-transform:none;letter-spacing:0;margin:0 0 6px;color:var(--page-pu2);font-weight:700}
+.answer p{margin:0}
+h2{font-size:clamp(26px,3.4vw,33px);line-height:1.2;letter-spacing:-.01em;margin:58px 0 14px;font-weight:800}
+h3{font-size:22px;margin:32px 0 8px;font-weight:700}
+p{margin:0 0 1.05em} ul,ol{padding-left:24px;margin:0 0 1.1em} li{margin-bottom:6px}
+code{font-family:var(--page-mono);font-size:.84em;background:var(--page-panel);padding:1px 6px;border-radius:5px;word-break:break-word}
+.code{margin:18px 0 24px;border-radius:12px;overflow:hidden;background:#171321}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#232150;color:#CEB3EF;font-family:var(--page-mono);font-size:13px}
+.copy{font:600 13px var(--page-sans);color:#171321;background:#FCA326;border:0;border-radius:6px;padding:4px 12px;cursor:pointer}
+.copy:hover{background:#fff}
+pre{margin:0;padding:16px 18px;overflow-x:auto;color:#f4f2f7;font-family:var(--page-mono);font-size:14.5px;line-height:1.6}
+pre code{background:none;padding:0;font-size:inherit;color:inherit;word-break:normal}
+figure{margin:30px 0} figure img{width:100%;height:auto;display:block;border:1px solid var(--page-rule);border-radius:12px}
+figcaption{font-size:15px;color:var(--page-faint);margin-top:8px;line-height:1.5}
+.tw{overflow-x:auto;margin:20px 0 26px}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5;min-width:560px}
+th{text-align:left;font-weight:700;font-size:14px;color:var(--page-muted);border-bottom:2px solid var(--page-ink);padding:10px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--page-rule);padding:11px 10px;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{background:var(--page-orbg);border-radius:12px;padding:16px 20px;margin:22px 0;font-size:17px}
+.good{background:var(--page-tealbg);border-radius:12px;padding:16px 20px;margin:22px 0;font-size:17px}
+.note p:last-child,.good p:last-child{margin:0}
+.faq h3{font-size:20px;margin:26px 0 6px}
+.cta{margin:56px 0 20px;padding:26px 26px;border-radius:16px;background:linear-gradient(120deg,#FDF1DD,#F0EBFD)}
+.cta h2{margin-top:0}
+footer.legal{border-top:1px solid var(--page-rule);margin:40px 0 60px;padding-top:18px;font-size:14px;color:var(--page-faint)}
+@media (max-width:600px){body{font-size:17.5px} .dek{font-size:19px} pre{font-size:13px}}
+</style></head><body>
+<div class="topbar"></div><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://your-domain.com/blog">Blog</a> › GitLab MCP server setup guide</nav>
+<header class="post">
+<h1>GitLab MCP Server: The Complete Setup Guide for Claude, Cursor, Codex and Self-Managed</h1>
+<p class="dek">One URL lets the AI tool you already use read merge requests, check pipelines and open work items in GitLab, with your own permissions. Here is how to connect it, what it can do, and the errors you are likely to hit.</p>
+<div class="meta"><span>By <b>Pooja Bhavani</b></span><span>Published <time datetime="2026-12-17">December 17, 2026</time></span><span>Covers GitLab 19.5 to 19.7</span><span>14 min read</span></div>
+</header></div>
+<div class="cover"><img src="images/gitlab-mcp-server-ai-agents-cover.jpg" alt="Abstract illustration of several AI agent nodes connected through one central hub to development work items" width="1344" height="768" fetchpriority="high"><p>Illustration: many AI clients, one connection point into your GitLab work.</p></div>
+<div class="wrap"><article>
+<div class="answer"><h2>Quick answer</h2><p>The GitLab™ MCP server URL is <code>https://gitlab.com/api/v4/mcp</code> on GitLab.com, or <code>https://&lt;your-gitlab-host&gt;/api/v4/mcp</code> on a self-managed or Dedicated instance. It has been generally available since GitLab 19.5, works on the Free, Premium and Ultimate tiers, and signs you in with OAuth the first time your AI client connects.</p></div>
+<p>If you use Claude Code, Cursor or Codex every day, you have probably pasted a merge request diff or a failed job log into a chat window at least once. The GitLab MCP server removes that copy-and-paste step. Your AI client talks to GitLab directly, and every request runs as you.</p>
+<p>The official documentation is thorough but spread across several pages: setup, a tools reference, troubleshooting and a Claude Desktop tutorial. This guide puts the parts that matter in one place, with the exact configuration GitLab publishes for each client, the toolsets you can turn on, a comparison with other MCP servers, and fixes for the errors people report most. Everything here is checked against the <a href="https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/">GitLab MCP server documentation</a> as of December 2026.</p>
+<h2>What is the GitLab MCP server?</h2>
+<p>Model Context Protocol (MCP) is an open standard that lets AI agents call tools in other systems. In the <a href="https://about.gitlab.com/blog/mcp-server-ga/">announcement of general availability</a>, GitLab describes it as a standard built for agents, where the server tells an agent what it can do and offers a curated set of tools designed around real workflows.</p>
+<p>The GitLab MCP server is GitLab acting as that server. It is built into GitLab itself, so there is nothing to install on the GitLab side. Once connected, clients such as Claude Desktop, Claude Code and Cursor can read your GitLab data and take actions for you, according to the <a href="https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/">official docs</a>.</p>
+<h3>Release history and availability</h3>
+<p>The server started as an experiment in GitLab 18.3, became a beta in 18.6, moved from Premium to the Free tier in 19.2, and reached general availability in 19.5. GitLab announced GA on October 15, 2026. It is available on GitLab.com, GitLab Self-Managed and GitLab Dedicated.</p>
+<figure><img src="images/gitlab-mcp-server-release-timeline.png" alt="Timeline of GitLab MCP server releases from experiment in GitLab 18.3 to general availability in 19.5 and new controls in 19.7" width="1600" height="640" loading="lazy" decoding="async"><figcaption>How the GitLab MCP server moved from an experiment in 18.3 to general availability in 19.5. Source: GitLab MCP server documentation.</figcaption></figure>
+<p>Two details from the docs are easy to miss and change who can use it:</p>
+<ul><li><b>You do not need GitLab Duo for the core server.</b> Only the <code>duo_agent_platform</code> toolset needs GitLab Duo Agent Platform access, and the vulnerability tools need Ultimate.</li>
+<li><b>Rate limits depend on your plan.</b> On GitLab.com each user gets 60 calls per minute on Free and 600 on Premium and Ultimate, according to the <a href="https://about.gitlab.com/blog/mcp-server-ga/">GA post</a>. There is a full table further down.</li></ul>
+<h3>MCP server vs MCP client: two different features</h3>
+<p>GitLab also works the other way round. With the <a href="https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_clients/">GitLab MCP client</a>, GitLab Duo Agentic Chat and the Software Development Flow connect to <em>outside</em> MCP servers such as Jira. That client is configured in <code>.gitlab/duo/mcp.json</code> and needs GitLab Duo Agent Platform. This guide covers the server: outside agents using GitLab.</p>
+<h2>The GitLab MCP server URL and what you need before you connect</h2>
+<p>There is one endpoint. Keep the path and change only the host:</p>
+<ul><li>GitLab.com: <code>https://gitlab.com/api/v4/mcp</code></li><li>Self-managed or Dedicated: <code>https://gitlab.example.com/api/v4/mcp</code></li></ul>
+<p>GitLab supports two transports. HTTP is the recommended one and needs nothing extra. The older stdio route runs through the <code>mcp-remote</code> proxy and needs Node.js 20 or later. Among the clients GitLab documents, only Claude Desktop, Zed and Amazon Q Developer use it.</p>
+<h3>Check that MCP access is turned on</h3>
+<p>Access is on by default, but an administrator can turn it off. On GitLab.com a top-level group Owner controls it under <b>Permissions and group features</b>. On self-managed and Dedicated, an instance administrator controls it under <b>Visibility and access controls</b>. On GitLab.com you can connect if at least one of your top-level groups allows it, and GitLab caches that check for up to an hour. So if an Owner just turned it on, wait before you start debugging.</p>
+<h3>Pick a token GitLab will accept</h3>
+<p>This is where most older setup guides go wrong. Guides written for community servers tell you to create a classic personal access token. The official server rejects those.</p>
+<figure><img src="images/gitlab-mcp-server-authentication-tokens.png" alt="Comparison of tokens the GitLab MCP server accepts, OAuth tokens and fine-grained personal access tokens, and tokens it rejects, including legacy personal access tokens and project and group access tokens" width="1600" height="760" loading="lazy" decoding="async"><figcaption>The GitLab MCP server accepts OAuth tokens with the mcp scope and fine-grained personal access tokens. Legacy, project and group tokens are rejected. Source: GitLab MCP server documentation.</figcaption></figure>
+<p>In practice you rarely create a token by hand. Most clients use OAuth 2.0 Dynamic Client Registration: the first time you connect, the client registers itself with GitLab, opens your browser and asks you to approve access. If your administrator has turned registration off, or your whole office shares one IP address, ask for a pre-registered OAuth application with the <code>mcp</code> scope and the <b>Confidential</b> box cleared.</p>
+<p>If you do use a fine-grained personal access token, give it the MCP tool resource with the Execute permission, plus the permission each action needs. The docs give the example that creating a merge request with <code>save_merge_request</code> also needs the Merge Request resource with Create.</p>
+<figure><img src="images/gitlab-mcp-server-how-it-works-diagram.png" alt="Diagram of an AI client such as Claude Code, Cursor or Codex sending a request with an OAuth token to the GitLab MCP server, which checks access, the tool list and user permissions before reading merge requests, work items, code and pipelines" width="1600" height="900" loading="lazy" decoding="async"><figcaption>What happens on each request: GitLab checks that MCP access is allowed, which tools are listed, and whether you have permission, then runs the tool as you.</figcaption></figure>
+<h2>How to connect Claude Code and Claude Desktop to GitLab</h2>
+<h3>Claude Code</h3>
+<p>Run this once. The <code>-s user</code> scope makes the server available in every project:</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button">Copy</button></div><pre><code>claude mcp add -s user --transport http GitLab https://gitlab.com/api/v4/mcp</code></pre></div>
+<ol><li>Start Claude Code with <code>claude</code>.</li><li>Type <code>/mcp</code>, select <b>GitLab</b> and approve access in the browser window that opens.</li><li>Type <code>/mcp</code> again. GitLab should show as connected.</li></ol>
+<div class="note"><p><b>If the tools never show up:</b> an older local-scope entry with the same name wins over the user entry. Run <code>claude mcp list</code>, then remove the old one with <code>claude mcp remove GitLab -s local</code>.</p></div>
+<h3>Claude Desktop</h3>
+<p>Claude Desktop uses the stdio route, so install Node.js 20 or later first. Open <b>Settings &gt; Developer &gt; Edit Config</b> and add:</p>
+<div class="code"><div class="code-head"><span>claude_desktop_config.json</span><button class="copy" type="button">Copy</button></div><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;GitLab&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [
+        &quot;-y&quot;,
+        &quot;mcp-remote&quot;,
+        &quot;https://gitlab.com/api/v4/mcp&quot;
+      ]
+    }
+  }
+}</code></pre></div>
+<p>Restart Claude Desktop and approve access in the browser. You can check the connection under <b>Settings &gt; Connectors</b>. GitLab also publishes a step-by-step <a href="https://docs.gitlab.com/tutorials/connect_claude_desktop_with_gitlab_mcp_server/">Claude Desktop tutorial</a> if you want screenshots.</p>
+<p>For Claude Team or Enterprise, an organization owner can add a custom connector under <b>Organization settings &gt; Connectors</b> using the same <code>/api/v4/mcp</code> URL. A self-managed instance must be reachable from the internet, or allow Anthropic IP addresses, for this to work.</p>
+<h2>How to set up the GitLab MCP server in Cursor and VS Code</h2>
+<p>Both editors use the standard HTTP configuration that GitLab documents for any client that reads an <code>mcpServers</code> key:</p>
+<div class="code"><div class="code-head"><span>mcp.json</span><button class="copy" type="button">Copy</button></div><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;GitLab&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://gitlab.com/api/v4/mcp&quot;
+    }
+  }
+}</code></pre></div>
+<h3>Cursor</h3>
+<ol><li>Go to <b>Settings &gt; Cursor Settings &gt; Tools &amp; MCP</b> and select <b>New MCP Server</b>.</li><li>Paste the JSON above into <code>mcp.json</code> and save.</li><li>Approve access when your browser opens. If it does not open, close and restart Cursor.</li></ol>
+<h3>VS Code with GitHub Copilot</h3>
+<ol><li>Open the Command Palette and run <b>MCP: Add Server</b>.</li><li>Choose <b>HTTP</b> and enter <code>https://gitlab.com/api/v4/mcp</code>.</li><li>Use <code>GitLab</code> as the server ID and save it globally or to <code>.vscode/mcp.json</code>.</li><li>Approve access. If no prompt appears, run <b>MCP: List Servers</b> to check the status.</li></ol>
+<h2>Connect OpenAI Codex, Gemini CLI and other MCP clients</h2>
+<h3>OpenAI Codex CLI</h3>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button">Copy</button></div><pre><code>codex mcp add GitLab --url &quot;https://gitlab.com/api/v4/mcp&quot;
+codex mcp login GitLab</code></pre></div>
+<p>The first command writes this table to <code>~/.codex/config.toml</code>. Keep only one copy of it, because Codex cannot load a file with duplicate tables:</p>
+<div class="code"><div class="code-head"><span>config.toml</span><button class="copy" type="button">Copy</button></div><pre><code>[mcp_servers.GitLab]
+url = &quot;https://gitlab.com/api/v4/mcp&quot;</code></pre></div>
+<h3>Gemini CLI and Gemini Code Assist</h3>
+<p>Add the server to <code>~/.gemini/settings.json</code>. Note that the key is <code>httpUrl</code>, not <code>url</code>:</p>
+<div class="code"><div class="code-head"><span>settings.json</span><button class="copy" type="button">Copy</button></div><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;GitLab&quot;: {
+      &quot;httpUrl&quot;: &quot;https://gitlab.com/api/v4/mcp&quot;
+    }
+  }
+}</code></pre></div>
+<p>Then run <code>/mcp auth GitLab</code> and approve access.</p>
+<h3>Kiro, OpenCode, Zed and Amazon Q Developer</h3>
+<ul><li><b>Kiro:</b> put the standard HTTP JSON in <code>~/.kiro/settings/mcp.json</code>.</li>
+<li><b>OpenCode:</b> add the block below to <code>~/.config/opencode/opencode.json</code>, then run <code>opencode mcp auth gitlab-mcp</code>.</li>
+<li><b>Zed and Amazon Q Developer:</b> use the stdio route with <code>npx -y mcp-remote</code> and the same URL.</li></ul>
+<div class="code"><div class="code-head"><span>opencode.json</span><button class="copy" type="button">Copy</button></div><pre><code>{ &quot;mcp&quot;: { &quot;gitlab-mcp&quot;: { &quot;type&quot;: &quot;remote&quot;, &quot;url&quot;: &quot;https://gitlab.com/api/v4/mcp&quot;, &quot;enabled&quot;: true } } }</code></pre></div>
+<p>GitLab does not document Windsurf or ChatGPT on the MCP server page. If your client is not listed, check its own MCP docs for remote HTTP servers, or fall back to the <code>mcp-remote</code> pattern used for Claude Desktop.</p>
+<h2>GitLab MCP server tools and toolsets</h2>
+<p>Tools are grouped into toolsets. Most are on by default, some appear only when you have the right access, and a few you turn on yourself.</p>
+<figure><img src="images/gitlab-mcp-server-toolsets-map.png" alt="Map of GitLab MCP server toolsets: meta, core, merge_requests, work_items, repository and ci on by default, duo_agent_platform when available, and wikis, code_security, orbit and observability as opt-in" width="1600" height="820" loading="lazy" decoding="async"><figcaption>GitLab MCP server toolsets and when each one is available. Source: GitLab MCP server documentation and tools reference.</figcaption></figure>
+<p>The <a href="https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server_tools/">tools reference</a> lists what agents can do. A few examples:</p>
+<ul><li><b>Merge requests:</b> create, update, read, list, review and accept merge requests, and apply suggestions.</li>
+<li><b>CI/CD:</b> read pipelines and jobs, run, retry or cancel pipelines, play manual jobs and validate CI files with <code>validate_ci_file</code>.</li>
+<li><b>Code:</b> read files and the repository tree, create branches and commits, and search by meaning with <code>semantic_search</code>. GitLab says it answers "where is this implemented?" without knowing the file or symbol name.</li>
+<li><b>GitLab Duo Agent Platform:</b> list, start and monitor GitLab Duo flows. Those flows run in a CI job inside GitLab, under the same policy checks and audit trail as any other GitLab Duo session.</li></ul>
+<h3>Use headers to keep the agent focused</h3>
+<p>Fewer tools means less context for the model to read and fewer ways for it to go wrong. GitLab supports four request headers:</p>
+<div class="tw"><table><thead><tr><th>Header</th><th>What it does</th><th>Available</th></tr></thead><tbody>
+<tr><td><code>X-Gitlab-Enabled-Mcp-Server-Toolsets</code></td><td>Lists only the toolsets you name, for example <code>core,work_items</code>, or <code>all</code></td><td>GitLab 19.5</td></tr>
+<tr><td><code>X-Gitlab-Mcp-Server-Tool-Name-Prefix</code></td><td>Adds a prefix such as <code>gitlab_</code> so tools don't clash with other servers or a second GitLab instance</td><td>GitLab 18.11</td></tr>
+<tr><td><code>X-Gitlab-Mcp-Server-Read-Only</code></td><td>Set to <code>true</code> to list and call only read-only tools</td><td>GitLab 19.7</td></tr>
+<tr><td><code>X-Gitlab-Namespace-Id</code></td><td>Applies a group's or project's tool rules</td><td>GitLab 19.7, Premium and Ultimate</td></tr></tbody></table></div>
+<p>In Claude Code, add the header to the add command with a flag like this:</p>
+<div class="code"><div class="code-head"><span>shell</span><button class="copy" type="button">Copy</button></div><pre><code>--header &quot;X-Gitlab-Enabled-Mcp-Server-Toolsets: core,work_items&quot;</code></pre></div>
+<p>For <code>mcp-remote</code> clients, add <code>"--header"</code> and the header value to the <code>args</code> list. On Windows, leave out the space after the colon, because <code>npx</code> does not escape spaces and the value gets corrupted.</p>
+<h3>Prompts to try first</h3>
+<p>GitLab does not publish sample prompts, so these are my own suggestions that match the tools above:</p>
+<ul><li>"Summarize the open merge requests in this project that are waiting for my review."</li><li>"Why did the latest pipeline on main fail? Show me the failing job."</li><li>"Create a work item to track the flaky test you just found, and link it to this merge request."</li></ul>
+<h3>Rate limits on GitLab.com</h3>
+<p>Limits apply per user, across every client and token you use:</p>
+<div class="tw"><table><thead><tr><th>Plan</th><th style="text-align:right">Calls per minute</th><th style="text-align:right">Calls per hour</th></tr></thead><tbody>
+<tr><td>Free</td><td class="num">60</td><td class="num">3,600</td></tr><tr><td>Premium</td><td class="num">600</td><td class="num">5,000</td></tr><tr><td>Ultimate</td><td class="num">600</td><td class="num">5,000</td></tr></tbody></table></div>
+<h2>Official GitLab MCP server vs community servers, GitHub and Atlassian</h2>
+<p>Search for "GitLab MCP" and you will find several projects with similar names. They are not interchangeable.</p>
+<ul><li><b>The legacy reference server</b> (<code>@modelcontextprotocol/server-gitlab</code>) is an older project that still ranks for the same words. A configuration copied from its directory listing will not connect you to the official server.</li>
+<li><b>Community servers</b> such as zereight/gitlab-mcp and ttpears/gitlab-mcp are maintained outside GitLab. Some pitch themselves as working on any GitLab tier with no GitLab Duo required. Since GitLab 19.2 the official server is on the Free tier too, so that is no longer a reason to pick one. The zereight project publishes its own <a href="https://github.com/zereight/gitlab-mcp/blob/main/docs/comparison/official-gitlab-mcp.md">comparison with the official server</a> covering GitLab version, token type, transport, rate limits and tool controls.</li>
+<li><b>The GitLab CLI</b> has its own <code>glab mcp serve</code> command, which a <a href="https://gitlab.com/gitlab-org/cli/-/work_items/8117">GitLab CLI issue</a> reports exposes 172 tools.</li></ul>
+<p>If your team also uses GitHub or Atlassian, here is how the official vendor servers compare on what each vendor documents:</p>
+<div class="tw"><table><thead><tr><th>Option</th><th>Hosting</th><th>Authentication</th><th>Main tool areas</th><th>Admin controls</th></tr></thead><tbody>
+<tr><td><b>GitLab MCP server</b></td><td>Built into GitLab.com, Self-Managed and Dedicated</td><td>OAuth with the <code>mcp</code> scope, or fine-grained personal access token</td><td>Merge requests, work items, repository, CI/CD, wikis, vulnerabilities, GitLab Duo flows</td><td>Group or instance switch, toolset and read-only headers, Allow/Ask/Deny tool rules</td></tr>
+<tr><td><b><a href="https://github.com/github/github-mcp-server">GitHub MCP Server</a></b></td><td>Remote, hosted by GitHub, or local</td><td>OAuth or personal access token</td><td>Repositories and code, issues and pull requests, code analysis, workflow automation</td><td>Configurable toolsets; other controls not found</td></tr>
+<tr><td><b><a href="https://developer.atlassian.com/cloud/rovo-mcp/">Atlassian Rovo MCP Server</a></b></td><td>Cloud-hosted</td><td>OAuth 2.1; API token if an admin enables it</td><td>Jira, Confluence and other Atlassian products</td><td>Existing Atlassian permissions, admin control of API-token sign-in</td></tr></tbody></table></div>
+<p>The main difference for many teams: GitLab is the only one of the three that runs inside an instance you host yourself. If your code cannot leave your network, that matters more than any tool count.</p>
+<p>MCP itself is no longer a single-vendor bet. Anthropic open-sourced it in November 2024, and in December 2025 the <a href="https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation">Linux Foundation formed the Agentic AI Foundation</a> with MCP as a founding project, citing more than 10,000 published MCP servers.</p>
+<h2>Security: what GitLab checks and what you still own</h2>
+<p>An MCP server gives a language model the ability to act in your systems, so it is worth knowing where the guardrails are.</p>
+<h3>What GitLab enforces</h3>
+<ul><li><b>Your permissions, on every call.</b> The docs are explicit that listing a tool does not grant access. Each tool still checks your project and namespace permissions, the same checks as the matching REST or GraphQL API.</li>
+<li><b>Narrow tokens.</b> A token with only the <code>mcp</code> scope cannot call the REST API directly, and legacy, project and group tokens are refused.</li>
+<li><b>An off switch.</b> Owners and administrators can turn MCP access off for a group or the whole instance.</li>
+<li><b>Tool rules.</b> With <a href="https://docs.gitlab.com/user/duo_agent_platform/agents/tool-governance/">agent tool governance</a>, currently in beta, each tool can be set to Allow, Ask or Deny. In GitLab 19.7, on Premium and Ultimate, denied tools are left out of the list entirely when Deny enforcement is on.</li></ul>
+<h3>What you are responsible for</h3>
+<p>GitLab is direct about the biggest risk. The docs say you are responsible for guarding against prompt injection and should use MCP tools only on GitLab objects you trust. An issue description or a merge request comment can contain text written to steer the model, and the model reads it as input.</p>
+<p>The wider MCP ecosystem has the same problem. The <a href="https://modelcontextprotocol.io/specification/draft/basic/security_best_practices">MCP security best practices</a> warn against token passthrough and confused deputy attacks, and security researchers describe <a href="https://www.speakeasy.com/resources/mcp-tool-poisoning">tool poisoning</a>, where a poisoned tool description turns a server into a way to steal data. Connecting GitLab next to an unknown third-party server is where those risks combine.</p>
+<div class="good"><p><b>A sensible starting setup</b></p><ul style="margin:6px 0 0"><li>Start with the read-only header until you trust the workflow.</li><li>Turn on only the toolsets you need.</li><li>Add a tool-name prefix if you connect more than one MCP server.</li><li>Use a fine-grained personal access token if you want the agent to have less access than you do. OAuth tokens with the <code>mcp</code> scope are not checked against the extra per-action permissions, so they act with your full role.</li><li>Keep a human approval step before anything merges.</li></ul></div>
+<p>One more thing to watch: the latest MCP specification draft marks Dynamic Client Registration as deprecated from protocol version 2026-07-28, while GitLab still documents it as the default sign-in method. Nothing changes for you today, but expect the sign-in flow to evolve.</p>
+<h2>Troubleshooting common GitLab MCP server errors</h2>
+<div class="tw"><table><thead><tr><th>Error</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td>403 "MCP server disabled for this instance"</td><td>An administrator turned off MCP access</td><td>Ask your instance administrator to turn it on</td></tr>
+<tr><td>403 "MCP server not enabled for any of your groups"</td><td>No top-level group you belong to allows MCP, or the check is cached</td><td>Ask a group Owner to turn it on, then wait up to an hour</td></tr>
+<tr><td>403 <code>insufficient_scope</code></td><td>Legacy, project or group token, or a token without the <code>mcp</code> scope</td><td>Reconnect with OAuth or use a fine-grained personal access token</td></tr>
+<tr><td><code>insufficient_granular_scope</code> or "Access denied"</td><td>Fine-grained token is missing the permission for that action</td><td>Add the resource and permission the tool needs</td></tr>
+<tr><td>Client registration fails</td><td>Registration limit hit (10 per hour per IP) or registration turned off</td><td>Use a pre-registered OAuth application</td></tr>
+<tr><td>429 Too Many Requests</td><td>Per-user rate limit reached</td><td>Slow down, or reduce how often the agent polls</td></tr></tbody></table></div>
+<p>Two more tips from the <a href="https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/">docs</a>: don't pin <code>mcp-remote</code> to a specific version, and on self-managed instances check <code>mcp.log</code> for the <code>denial_reason</code> value, which tells you exactly which check failed. GitLab also keeps a <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/630189">public feedback issue</a> for the MCP server where you can report problems that aren't covered.</p>
+<h2>GitLab MCP server FAQ</h2><div class="faq">
+<h3>What is the GitLab MCP server URL?</h3><p>On GitLab.com it is <code>https://gitlab.com/api/v4/mcp</code>. On a self-managed or Dedicated instance, keep the same path and replace the host, for example <code>https://gitlab.example.com/api/v4/mcp</code>. There is no separate install on the GitLab side.</p>
+<h3>Is the GitLab MCP server free?</h3><p>Yes. Since GitLab 19.2 it is available on the Free tier as well as Premium and Ultimate. You don't need GitLab Duo for the core server. Only the GitLab Duo flow tools need GitLab Duo Agent Platform, and the vulnerability tools need Ultimate.</p>
+<h3>Does it work with GitLab Self-Managed?</h3><p>Yes, it is available on GitLab Self-Managed and Dedicated, and an instance administrator controls whether it is turned on. Clients on your own machine connect straight to your instance. Cloud connectors, such as Claude organization connectors, need your instance to be reachable from the internet.</p>
+<h3>Can I use a personal access token?</h3><p>Only a fine-grained personal access token with the MCP tool resource and the Execute permission. Legacy personal access tokens, project access tokens and group access tokens are rejected with a 403 <code>insufficient_scope</code> error, even if their scope is <code>mcp</code> or <code>api</code>.</p>
+<h3>Why are the GitLab tools not showing up in Claude Code?</h3><p>The most common cause is an older local-scope entry named GitLab that overrides your user entry. Run <code>claude mcp list</code>, remove the local one with <code>claude mcp remove GitLab -s local</code>, then type <code>/mcp</code> and sign in again.</p>
+<h3>Should I use the official server or a community one?</h3><p>Start with the official server. It is built into GitLab, runs every call with your permissions and supports admin controls. A community server can make sense if your instance runs a version without the official server, or you need a tool it does not offer yet.</p>
+</div>
+<section class="cta"><h2>Your next step: connect it read-only first</h2><p>Add the server to the client you already use, set the read-only header, and ask it about one real merge request. Once you trust the answers, turn on the write tools you actually need, one toolset at a time.</p></section>
+</article><footer class="legal"><p>GITLAB is a trademark of GitLab Inc. in the United States and other countries and regions. This article is independent and is not affiliated with or endorsed by GitLab Inc. Diagrams use icons from the MIT-licensed gitlab-svgs library.</p></footer></div><script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){var c=b.closest('.code').querySelector('code').innerText;navigator.clipboard&&navigator.clipboard.writeText(c).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)});});});
+</script></body></html>
